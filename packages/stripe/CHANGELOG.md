@@ -1,5 +1,17 @@
 # @better-auth/stripe
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13317](https://github.com/better-auth/better-auth/pull/13317) [`02c56ad`](https://github.com/better-auth/better-auth/commit/02c56addc4bcd76c31507fae09173e65ec0eeaee) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Checkout completion webhooks now leave subscriptions pending when `payment_status` is `"unpaid"` for delayed-notification payment methods, and `onSubscriptionComplete` now runs only after payment settles. The webhook endpoint now handles `checkout.session.async_payment_succeeded` (needed for `onSubscriptionComplete` with delayed payment methods) and `checkout.session.async_payment_failed`.
+
+- [#13317](https://github.com/better-auth/better-auth/pull/13317) [`02c56ad`](https://github.com/better-auth/better-auth/commit/02c56addc4bcd76c31507fae09173e65ec0eeaee) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - `customer.subscription.updated` webhooks now retrieve the current subscription from Stripe before updating local state so out-of-order or replayed webhook deliveries cannot overwrite newer subscription state. The `stripeSubscription` passed to `onSubscriptionUpdate` and `onSubscriptionCancel` now reflects that fetched Stripe subscription rather than the raw event snapshot, and transient Stripe API errors during the fetch return a non-2xx webhook response so Stripe retries delivery.
+
+- [#13317](https://github.com/better-auth/better-auth/pull/13317) [`02c56ad`](https://github.com/better-auth/better-auth/commit/02c56addc4bcd76c31507fae09173e65ec0eeaee) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - `customer.subscription.updated` and `customer.subscription.deleted` webhooks now match only the subscription row bound to `stripeSubscriptionId`, or the row named in `metadata.subscriptionId` when the customer matches and the row is not bound to another Stripe subscription. Unmatched `customer.subscription.updated` webhooks fail closed instead of falling back to another subscription row on the same customer, and `customer.subscription.created` now checks `stripeSubscriptionId` first and validates customer ownership before skipping creation on a `metadata.subscriptionId` match.
+
+- [#13279](https://github.com/better-auth/better-auth/pull/13279) [`933f4c1`](https://github.com/better-auth/better-auth/commit/933f4c161adbc898611c76313654e9e9b9fc4979) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - `customer.subscription.updated` webhooks now find and update a customer's active or trialing subscription even when the customer has more historical subscription records than `advanced.database.defaultFindManyLimit` (100 by default).
+
 ## 1.7.30
 
 ## 1.7.29
